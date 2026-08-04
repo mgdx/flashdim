@@ -1,3 +1,4 @@
 <resources>
+    <string name="app_name">FlashDim</string>
     <string name="preference_item_volume_buttons_summary">Only available in builds for Google Play, F-Droid and GitHub.</string>
 </resources>

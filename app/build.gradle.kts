@@ -20,8 +20,8 @@ android {
         targetSdk = 36
         versionCode = 31
         versionName = "2.4.3"
-        resValue("string", "app_name", "FlashDim Dev")
-        buildConfigField("String", "GIT_VERSION", "\"${getGitVersion()}\"")
+        val gitVersion = try { getGitVersion() } catch (e: Exception) { "unknown" }
+        buildConfigField("String", "GIT_VERSION", "\"$gitVersion\"")
         signingConfig = signingConfigs.getByName("debug")
     }
     buildTypes {
@@ -30,7 +30,6 @@ android {
             applicationIdSuffix = ".dev"
         }
         release {
-            resValue("string", "app_name", "FlashDim")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
@@ -40,7 +39,6 @@ android {
         }
         // buildType without accessibility services
         register("libre") {
-            resValue("string", "app_name", "FlashDim")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
@@ -164,11 +162,19 @@ if (project.hasProperty("manual_upload")) {
 }
 
 fun getGitVersion(): String {
-    val branch = providers.exec {
-        commandLine("git", "rev-parse", "--abbrev-ref", "HEAD")
-    }.standardOutput.asText.get().trim()
-    val hash = providers.exec {
-        commandLine("git", "rev-parse", "--short=7", "HEAD")
-    }.standardOutput.asText.get().trim()
+    val branch = try {
+        providers.exec {
+            commandLine("git", "rev-parse", "--abbrev-ref", "HEAD")
+        }.standardOutput.asText.get().trim()
+    } catch (e: Exception) {
+        "unknown"
+    }
+    val hash = try {
+        providers.exec {
+            commandLine("git", "rev-parse", "--short=7", "HEAD")
+        }.standardOutput.asText.get().trim()
+    } catch (e: Exception) {
+        "unknown"
+    }
     return "$branch-$hash"
 }

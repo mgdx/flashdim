@@ -40,6 +40,7 @@ import com.cyb3rko.flashdim.modals.DeviceSupportDialog
 import com.cyb3rko.flashdim.modals.IntervalDialog
 import com.cyb3rko.flashdim.modals.LinksDialog
 import com.cyb3rko.flashdim.modals.MorseDialog
+import com.cyb3rko.flashdim.modals.TimerDialog
 import com.cyb3rko.flashdim.seekbar.SeekBarChangeListener
 import com.cyb3rko.flashdim.utils.DeviceSupportManager
 import com.cyb3rko.flashdim.utils.Safe
@@ -69,6 +70,7 @@ class MainActivity : AppCompatActivity() {
     private var vibrateButtons = false
     private var vibrateMorse = false
     private var intentFlash = false
+    private var timerRunning = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -162,6 +164,7 @@ class MainActivity : AppCompatActivity() {
     override fun onDestroy() {
         super.onDestroy()
         IntervalDialog.stop()
+        TimerDialog.stop()
     }
 
     private fun initSeekbar() {
@@ -193,6 +196,7 @@ class MainActivity : AppCompatActivity() {
                 sosButton.disable()
                 morseButton.hide()
                 intervalButton.hide()
+                timerButton?.hide()
                 switchMorseMode(true, getString(R.string.light_level_sos))
                 handleMorseCall("SOS")
             }
@@ -207,6 +211,9 @@ class MainActivity : AppCompatActivity() {
                         camera.setTorchMode(false)
                     }
                 }
+            }
+            timerButton?.setOnClickListener {
+                showTimerDialog()
             }
             maxButton.setOnClickListener {
                 if (vibrateButtons) Vibrator.vibrateDoubleClick()
@@ -368,9 +375,42 @@ class MainActivity : AppCompatActivity() {
             binding.sosButton.hide()
             binding.morseButton.disable()
             binding.intervalButton.hide()
+            binding.timerButton?.hide()
             switchMorseMode(true, getString(R.string.light_level_morse))
             handleMorseCall(message)
         }
+    }
+
+    private fun showTimerDialog() {
+        val level = if (maxLevel > 1) {
+            Safe.getInt(Safe.PREFERRED_LEVEL, maxLevel)
+        } else {
+            maxLevel
+        }
+        TimerDialog.show(
+            this,
+            level,
+            onStart = { _, lightLevel ->
+                timerRunning = true
+                if (lightLevel > 0 && maxLevel > 1) {
+                    camera.sendLightLevel(this@MainActivity, currentLevel, lightLevel)
+                    updateLightLevelView(lightLevel)
+                    binding.seekBar.setProgress(lightLevel)
+                    currentLevel = lightLevel
+                } else {
+                    camera.setTorchMode(true)
+                }
+            },
+            onStop = {
+                timerRunning = false
+                camera.setTorchMode(false)
+                if (maxLevel > 1) {
+                    updateLightLevelView(0)
+                    binding.seekBar.setProgress(0)
+                    currentLevel = 0
+                }
+            }
+        )
     }
 
     private fun switchMorseMode(activate: Boolean, message: String = "") {
@@ -395,6 +435,8 @@ class MainActivity : AppCompatActivity() {
                 morseButton.show()
                 intervalButton.enable()
                 intervalButton.show()
+                timerButton?.enable()
+                timerButton?.show()
                 if (isDimAllowed()) {
                     halfButton.show()
                     minButton.show()

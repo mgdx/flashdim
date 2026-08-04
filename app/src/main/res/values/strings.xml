@@ -1,4 +1,5 @@
 <resources>
+    <string name="app_name">FlashDim Dev</string>
     <string name="playstore_link">https://play.google.com/store/apps/details?id=com.cyb3rko.flashdim</string>
     <string name="settings">Settings</string>
     <string name="dialog_not_supported_title">Device not supported</string>
@@ -19,6 +20,15 @@
     <string name="dialog_interval_group_button2">BPM</string>
     <string name="dialog_interval_button1">Flash</string>
     <string name="dialog_interval_button2">Stop</string>
+    <string name="dialog_timer_title">Set Timer</string>
+    <string name="dialog_timer_input_hint">Duration in minutes (1-60)</string>
+    <string name="dialog_timer_error">Please enter a valid duration (1-60)</string>
+    <string name="dialog_timer_button_start">Start Timer &amp; Light</string>
+    <string name="dialog_timer_button_stop">Stop</string>
+    <string name="dialog_timer_running_title">Timer Running</string>
+    <string name="dialog_timer_notification_title">FlashDim Timer</string>
+    <string name="dialog_timer_notification_text">Timer will turn off the light in %d minutes</string>
+    <string name="dialog_timer_notification_channel_name">Timer</string>
     <string name="dialog_restart_title">Restart app?</string>
     <string name="dialog_restart_message">For performance reasons the change will be visible on next app start.\n\nDo you want to restart now?</string>
     <string name="dialog_restart_positive_button">Okay</string>
@@ -36,6 +46,7 @@
     <string name="button_sos_text">SOS</string>
     <string name="button_morse_text">Morse</string>
     <string name="button_interval_text">Interval</string>
+    <string name="button_timer_text">Timer</string>
     <string name="button_max_maximum">Maximum</string>
     <string name="button_max_on">On</string>
     <string name="button_half_text">Half</string>
